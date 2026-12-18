@@ -464,7 +464,7 @@ function fitBlinds() {
 }
 
 // ---------- routing ----------
-const VIEWS = ["hunt", "freeze", "log", "setup"];
+const VIEWS = ["hunt", "outlook", "freeze", "log", "setup"];
 function route() {
   let h = location.hash.slice(1);
   if (h.startsWith("setup=")) { offerImport(h); history.replaceState(null, "", location.pathname + location.search + "#hunt"); h = "hunt"; }
@@ -500,7 +500,8 @@ function renderAll() {
   if (h === "freeze") renderFreeze();
   else if (h === "log") renderLog();
   else if (h === "setup") renderSetup();
-  else renderHunt();
+  else if (h !== "outlook") renderHunt();
+  if (window.DuckV2) window.DuckV2.render(VIEWS.includes(h) ? h : "hunt");
 }
 
 // ---------- events ----------
@@ -578,6 +579,12 @@ setInterval(() => { if (!document.hidden) refresh(); }, 15 * 60e3);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (!S.cache.wxAt || Date.now() - S.cache.wxAt > 10 * 60e3)) refresh(); });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// What the Version 2 screens (v2.js) read from here.
+window.DuckApp = {
+  get S() { return S; }, get wx() { return wx; }, get wsi() { return wsi; }, alertsNWS: () => alertsNWS, offline: () => offline,
+  save, toast, copy, esc, getJSON, buildWsi, wsiLines, todayIndex, where, ymd, tm, dayWord, whenWord, fDay, fDate
+};
 
 route();
 refresh();

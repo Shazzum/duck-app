@@ -108,6 +108,9 @@ window.DUCK_CONFIG = {
     lons: [-100, -97.5, -95, -92.5, -90, -87.5, -85]
   },
 
+  // Optional AI helper (worker/ folder). Leave url empty; it can also be set on the phone in Setup.
+  ai: { url: "" },
+
   links: [
     { name: "AGFC waterfowl reports and aerial surveys", url: "https://www.agfc.com/en/news/tag/arkansas-wildlife-waterfowl-report" },
     { name: "Ducks Unlimited migration map", url: "https://www.ducks.org/hunting/migration-map" },
