@@ -1,0 +1,37 @@
+/* Version 2 screens: outlook, patterns, briefing. Uses the tokens from style.css. */
+.outlook-card{padding:18px 20px}
+.ol-head{display:flex;gap:16px;align-items:center}
+.ol-num{flex:none;display:flex;align-items:baseline;font-family:"Barlow Condensed",Inter,sans-serif;line-height:1}
+.ol-num b{font-size:72px;font-weight:700}
+.ol-num span{font-size:24px;color:var(--mute);margin-left:2px}
+.ol-word{font-weight:700;font-size:19px}
+.ol-bar{height:10px;border-radius:99px;background:var(--panel2);margin:14px 0 6px;overflow:hidden}
+.ol-bar i{display:block;height:100%;border-radius:99px;background:var(--mute)}
+.lvl-low .ol-bar i{background:#7fb8cf}.lvl-mid .ol-bar i{background:var(--yellow)}.lvl-high .ol-bar i{background:var(--green)}
+.ol-parts{list-style:none;padding:0;margin:12px 0}
+.ol-parts li{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.ol-pts{flex:none;width:66px;font:700 20px "Barlow Condensed",Inter,sans-serif}
+.ol-pts small{font:400 12px Inter,sans-serif}
+.ai-text{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:12px 14px;margin:12px 0 4px}
+
+.survey-tbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.survey-tbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.survey-tbl td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.survey-tbl td small{display:block;font-size:12px}
+.survey-tbl small.up{color:var(--green)}.survey-tbl small.down{color:var(--red)}
+.survey-tbl td.na{color:var(--mute)}
+.survey-tbl tr.avg td{font-weight:600;border-bottom:0}
+
+.patterns-card{padding:6px 18px 14px}
+.patterns-card h3{font-size:15px;margin:16px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.pat{list-style:none;padding:0;margin:0}
+.pat li{padding:8px 0 8px 18px;position:relative;font-size:16px}
+.pat li::before{content:"";position:absolute;left:0;top:16px;width:8px;height:8px;border-radius:50%}
+.pat.good li::before{background:var(--green)}.pat.bad li::before{background:var(--red)}
+
+.brief{margin:14px 0;padding:4px 16px 14px}
+.brief-head{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;padding:10px 0;border:0;min-height:56px}
+.brief-head b{display:block;font-size:17px}
+.brief-head small{display:block}
+.brief-head svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brief-text{white-space:pre-wrap;font:15px/1.55 Inter,system-ui,sans-serif;background:var(--panel2);border-radius:12px;padding:12px 14px;margin:6px 0 0}

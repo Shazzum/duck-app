@@ -1,6 +1,6 @@
 // Offline support: the app shell and map tiles come from cache when there is no signal.
-const SHELL = "duck-shell-v2", TILES = "duck-tiles-v1";
-const FILES = ["./", "index.html", "style.css", "config.js", "logic.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-180.png",
+const SHELL = "duck-shell-v3", TILES = "duck-tiles-v1";
+const FILES = ["./", "index.html", "style.css", "config.js", "logic.js", "app.js", "v2.js", "v2.css", "insights.js", "data/agfc-surveys.js", "manifest.webmanifest", "icon-192.png", "icon-180.png",
   "vendor/leaflet.css", "vendor/leaflet.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
