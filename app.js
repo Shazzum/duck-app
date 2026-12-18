@@ -353,14 +353,15 @@ function renderFreeze() {
 }
 
 // ---------- log ----------
-let draft = S.draft || { seen: 0, taken: 0, species: {}, blindId: "", notes: "" };
+const SEEN_WORDS = ["", "Very few", "Few", "Some", "Many", "Lots"];
+let draft = Object.assign({ seenScore: 0, taken: 0, species: {}, blindId: "", notes: "" }, S.draft || {});
 function saveDraft() { S.draft = draft; save(); }
 function renderLogForm() {
   const c = conditions();
   const ranked = c ? L.rankBlinds(S.blinds, c) : S.blinds.map(b => ({ b }));
   if (!draft.blindId && ranked[0]) draft.blindId = ranked[0].b.id;
   $("#logBlind").innerHTML = S.blinds.map(b => `<option value="${esc(b.id)}"${b.id === draft.blindId ? " selected" : ""}>${esc(b.name)}</option>`).join("") + `<option value="other"${draft.blindId === "other" ? " selected" : ""}>Somewhere else</option>`;
-  $("#seenOut").textContent = draft.seen;
+  $$("#seenScore [data-score]").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.score === draft.seenScore)));
   $("#takenOut").textContent = draft.taken;
   $("#species").innerHTML = SPECIES.map(s => `<button type="button" class="chip${draft.species[s] ? " on" : ""}" data-sp="${esc(s)}">${esc(s)}${draft.species[s] ? ` <b>${draft.species[s]}</b>` : ""}</button>`).join("");
   if (document.activeElement !== $("#logNotes")) $("#logNotes").value = draft.notes || "";
@@ -384,15 +385,15 @@ function renderLog() {
     const sp = Object.entries(h.species || {}).map(([k, v]) => `${v} ${k}`).join(", ");
     const cond = [c.windFrom != null ? `${L.dir8(c.windFrom)} ${Math.round(c.windMph)} mph` : "", c.tempF != null ? `${Math.round(c.tempF)}°F` : "", c.sky || "", c.pressure ? `${Math.round(c.pressure)} hPa` : "", c.wsiLine != null ? `freeze line ${c.wsiLine.toFixed(1)}°N` : ""].filter(Boolean).join(" · ");
     return `<article class="hunt" data-id="${esc(h.id)}"><header><b>${esc(fDate.format(new Date(h.at)))}</b> <span>${esc(h.blind)}</span></header>
-      <div class="nums"><span><b>${h.taken}</b> taken</span><span><b>${h.seen}</b> seen</span></div>
+      <div class="nums"><span><b>${h.taken}</b> taken</span>${h.seenScore ? `<span><b>${h.seenScore}</b>/5 seen · ${SEEN_WORDS[h.seenScore]}</span>` : h.seen != null ? `<span><b>${h.seen}</b> seen</span>` : ""}</div>
       ${sp ? `<p>${esc(sp)}</p>` : ""}${h.notes ? `<p class="fine">${esc(h.notes)}</p>` : ""}<p class="cond">${esc(cond)}</p>
       <button type="button" class="ghost small" data-del="${esc(h.id)}">Delete</button></article>`;
   }).join("");
 }
 function csv() {
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const rows = [["Date", "Time", "Blind", "Seen", "Taken", "Species", "Wind from", "Wind mph", "Gusts", "Temp F", "Pressure hPa", "Sky", "WSI 8 line lat", "Notes"]];
-  S.log.forEach(h => { const c = h.cond || {}, d = new Date(h.at); rows.push([ymd(d), tm(d), h.blind, h.seen, h.taken, Object.entries(h.species || {}).map(([k, v]) => `${v} ${k}`).join("; "), c.windFrom != null ? L.dir16(c.windFrom) : "", c.windMph != null ? Math.round(c.windMph) : "", c.gust != null ? Math.round(c.gust) : "", c.tempF != null ? Math.round(c.tempF) : "", c.pressure != null ? Math.round(c.pressure) : "", c.sky || "", c.wsiLine != null ? c.wsiLine.toFixed(1) : "", h.notes || ""]); });
+  const rows = [["Date", "Time", "Blind", "Ducks seen (1-5)", "Taken", "Species", "Wind from", "Wind mph", "Gusts", "Temp F", "Pressure hPa", "Sky", "WSI 8 line lat", "Notes"]];
+  S.log.forEach(h => { const c = h.cond || {}, d = new Date(h.at); rows.push([ymd(d), tm(d), h.blind, h.seenScore || (h.seen != null ? h.seen + " birds" : ""), h.taken, Object.entries(h.species || {}).map(([k, v]) => `${v} ${k}`).join("; "), c.windFrom != null ? L.dir16(c.windFrom) : "", c.windMph != null ? Math.round(c.windMph) : "", c.gust != null ? Math.round(c.gust) : "", c.tempF != null ? Math.round(c.tempF) : "", c.pressure != null ? Math.round(c.pressure) : "", c.sky || "", c.wsiLine != null ? c.wsiLine.toFixed(1) : "", h.notes || ""]); });
   return rows.map(r => r.map(q).join(",")).join("\n");
 }
 
@@ -526,13 +527,15 @@ $("#species").addEventListener("pointerdown", e => { const b = e.target.closest(
 ["pointerup", "pointerleave", "pointercancel"].forEach(t => $("#species").addEventListener(t, () => clearTimeout(holdT)));
 $("#species").addEventListener("contextmenu", e => e.preventDefault());
 $("#species").addEventListener("click", e => { const b = e.target.closest("[data-sp]"); if (!b || held) return; const s = b.dataset.sp; draft.species[s] = (draft.species[s] || 0) + 1; const sum = Object.values(draft.species).reduce((a, x) => a + x, 0); if (sum > draft.taken) draft.taken = sum; saveDraft(); renderLogForm(); });
+$("#seenScore").addEventListener("click", e => { const b = e.target.closest("[data-score]"); if (!b) return; const v = +b.dataset.score; draft.seenScore = draft.seenScore === v ? 0 : v; saveDraft(); renderLogForm(); });
 $("#logBlind").addEventListener("change", e => { draft.blindId = e.target.value; saveDraft(); });
 $("#logNotes").addEventListener("input", e => { draft.notes = e.target.value; saveDraft(); });
 $("#logForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (!draft.seenScore) { toast("Pick how many ducks you saw, 1 to 5"); $("#seenScore").scrollIntoView({ block: "center" }); return; }
   const b = S.blinds.find(x => x.id === draft.blindId);
-  S.log.push({ id: newId(), at: new Date().toISOString(), blindId: draft.blindId, blind: b ? b.name : "Somewhere else", seen: draft.seen, taken: draft.taken, species: draft.species, notes: draft.notes, cond: snapshotConditions() });
-  draft = { seen: 0, taken: 0, species: {}, blindId: draft.blindId, notes: "" };
+  S.log.push({ id: newId(), at: new Date().toISOString(), blindId: draft.blindId, blind: b ? b.name : "Somewhere else", seenScore: draft.seenScore || null, taken: draft.taken, species: draft.species, notes: draft.notes, cond: snapshotConditions() });
+  draft = { seenScore: 0, taken: 0, species: {}, blindId: draft.blindId, notes: "" };
   S.draft = draft; save(); toast("Hunt saved"); renderLog();
 });
 $("#logList").addEventListener("click", e => {

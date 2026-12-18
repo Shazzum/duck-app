@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Halowell Ducks</title>
 <meta name="description" content="Duck hunting outlook for the blinds near Halowell Reservoir: wind, blinds, shooting time, alerts, freeze line and hunt log.">
-<meta name="theme-color" content="#0e2228">
+<meta name="theme-color" content="#12302b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,14 +15,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand">Halowell Ducks</div>
-  <div class="status"><span id="updated">Loading…</span><button id="refresh" class="ghost" aria-label="Refresh">Refresh</button></div>
+  <div class="brand"><img src="icon-192.png" alt="" width="34" height="34"><span>Halowell Ducks</span></div>
+  <div class="status"><span id="updated">Loading…</span><button id="refresh" class="iconbtn" aria-label="Refresh weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button></div>
 </header>
 
 <div id="importBar" class="banner" hidden></div>
@@ -42,7 +42,8 @@
     <button id="whenNext" data-when="next">Next sunrise</button>
   </div>
 
-  <div class="wind">
+  <div class="duo">
+  <div class="wind card">
     <svg id="windArrow" class="wind-arrow" viewBox="-50 -50 100 100" aria-hidden="true">
       <circle r="46" class="dial"/>
       <text y="-34" class="nlabel">N</text>
@@ -55,6 +56,7 @@
   </div>
 
   <div id="pick" class="pick"></div>
+  </div>
 
   <div class="mapwrap">
     <div id="map" class="map"></div>
@@ -66,7 +68,7 @@
   <div id="alerts" class="alerts"></div>
 
   <h2 id="hoursTitle">This morning</h2>
-  <div class="scroll"><table id="hours" class="hours"></table></div>
+  <div class="scroll hours-wrap"><table id="hours" class="hours"></table></div>
 
   <h2>Next 7 days</h2>
   <div id="days" class="days"></div>
@@ -102,11 +104,15 @@
     <label for="logBlind">Blind</label>
     <select id="logBlind"></select>
 
+    <label>Ducks seen</label>
+    <div id="seenScore" class="score" role="radiogroup" aria-label="Ducks seen, 1 to 5">
+      <button type="button" role="radio" data-score="1"><b>1</b><span>Very few</span></button>
+      <button type="button" role="radio" data-score="2"><b>2</b><span>Few</span></button>
+      <button type="button" role="radio" data-score="3"><b>3</b><span>Some</span></button>
+      <button type="button" role="radio" data-score="4"><b>4</b><span>Many</span></button>
+      <button type="button" role="radio" data-score="5"><b>5</b><span>Lots</span></button>
+    </div>
     <div class="steppers">
-      <div class="stepper"><span>Birds seen</span>
-        <div><button type="button" data-step="seen:-1" aria-label="Fewer seen">−</button><output id="seenOut">0</output><button type="button" data-step="seen:1" aria-label="More seen">+</button></div>
-        <div class="quick"><button type="button" data-step="seen:10">+10</button><button type="button" data-step="seen:50">+50</button></div>
-      </div>
       <div class="stepper"><span>Birds taken</span>
         <div><button type="button" data-step="taken:-1" aria-label="Fewer taken">−</button><output id="takenOut">0</output><button type="button" data-step="taken:1" aria-label="More taken">+</button></div>
       </div>
@@ -180,10 +186,10 @@
 </main>
 
 <nav class="tabs" aria-label="Sections">
-  <a href="#hunt" data-tab="hunt">Hunt</a>
-  <a href="#freeze" data-tab="freeze">Freeze line</a>
-  <a href="#log" data-tab="log">Log</a>
-  <a href="#setup" data-tab="setup">Setup</a>
+  <a href="#hunt" data-tab="hunt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg><span>Hunt</span></a>
+  <a href="#freeze" data-tab="freeze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span>Freeze line</span></a>
+  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Log</span></a>
+  <a href="#setup" data-tab="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Setup</span></a>
 </nav>
 
 <script src="vendor/leaflet.js"></script>
