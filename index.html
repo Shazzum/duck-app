@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halowell Ducks</title>
+<meta name="description" content="Duck hunting outlook for the blinds near Halowell Reservoir: wind, blinds, shooting time, alerts, freeze line and hunt log.">
+<meta name="theme-color" content="#0e2228">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ducks">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Halowell Ducks</div>
+  <div class="status"><span id="updated">Loading…</span><button id="refresh" class="ghost" aria-label="Refresh">Refresh</button></div>
+</header>
+
+<div id="importBar" class="banner" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<main>
+<!-- HUNT: Dad's main screen -->
+<section id="v-hunt" class="view">
+  <div id="clock" class="clock">
+    <div id="clockLabel" class="clock-label">Shooting time</div>
+    <div id="clockBig" class="clock-big">--:--</div>
+    <div id="clockSub" class="clock-sub"></div>
+  </div>
+
+  <div class="seg" role="group" aria-label="Plan for">
+    <button id="whenNow" data-when="now">Right now</button>
+    <button id="whenNext" data-when="next">Next sunrise</button>
+  </div>
+
+  <div class="wind">
+    <svg id="windArrow" class="wind-arrow" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="46" class="dial"/>
+      <text y="-34" class="nlabel">N</text>
+      <g id="windArrowG"><path d="M0,-38 L14,-14 L5,-14 L5,36 L-5,36 L-5,-14 L-14,-14 Z" class="arrow"/></g>
+    </svg>
+    <div>
+      <div id="windBig" class="wind-big">--</div>
+      <div id="windSub" class="wind-sub"></div>
+    </div>
+  </div>
+
+  <div id="pick" class="pick"></div>
+
+  <div class="mapwrap">
+    <div id="map" class="map"></div>
+    <div id="mapWind" class="map-wind" aria-hidden="true"></div>
+  </div>
+  <ul id="blindList" class="blinds"></ul>
+
+  <h2>Alerts</h2>
+  <div id="alerts" class="alerts"></div>
+
+  <h2 id="hoursTitle">This morning</h2>
+  <div class="scroll"><table id="hours" class="hours"></table></div>
+
+  <h2>Next 7 days</h2>
+  <div id="days" class="days"></div>
+
+  <p class="fine" id="regsLine"></p>
+</section>
+
+<!-- MIGRATION: freeze line + links -->
+<section id="v-freeze" class="view" hidden>
+  <h1>Freeze line</h1>
+  <p id="wsiHeadline" class="lead">Loading the weather severity index…</p>
+  <div class="mapwrap"><div id="wsiMap" class="map tall"></div></div>
+  <label class="slider-row" for="wsiDay"><span id="wsiDayLabel">Today</span>
+    <input id="wsiDay" type="range" min="0" max="13" value="7" step="1">
+  </label>
+  <div class="legend" id="wsiLegend"></div>
+  <h2>Where the WSI 8 line sits over Missouri, Iowa and Illinois</h2>
+  <div id="wsiTrack" class="track"></div>
+  <details class="explain">
+    <summary>How this works</summary>
+    <p>The weather severity index (Schummer et al. 2010) adds up four things for each spot: how far the day's mean temperature is below freezing (°C), how many days in a row it has stayed at or below freezing, snow depth in inches, and how many days in a row snow has been an inch or deeper. Mallards tend to leave an area once its WSI passes about 7 to 8, because the water locks up and food goes under snow.</p>
+    <p>Temperatures and snow depth come from Open-Meteo (past 21 days plus the 7-day forecast). Each square on the map is one sample point. The line is where the index crosses 8. It is an outlook of where birds are being pushed from, not a count of birds.</p>
+  </details>
+
+  <h2>Surveys and sightings</h2>
+  <ul id="links" class="links"></ul>
+</section>
+
+<!-- LOG -->
+<section id="v-log" class="view" hidden>
+  <h1>Hunt log</h1>
+  <form id="logForm" class="logform" autocomplete="off">
+    <label for="logBlind">Blind</label>
+    <select id="logBlind"></select>
+
+    <div class="steppers">
+      <div class="stepper"><span>Birds seen</span>
+        <div><button type="button" data-step="seen:-1" aria-label="Fewer seen">−</button><output id="seenOut">0</output><button type="button" data-step="seen:1" aria-label="More seen">+</button></div>
+        <div class="quick"><button type="button" data-step="seen:10">+10</button><button type="button" data-step="seen:50">+50</button></div>
+      </div>
+      <div class="stepper"><span>Birds taken</span>
+        <div><button type="button" data-step="taken:-1" aria-label="Fewer taken">−</button><output id="takenOut">0</output><button type="button" data-step="taken:1" aria-label="More taken">+</button></div>
+      </div>
+    </div>
+
+    <label>Species taken <small>(tap to add one, hold to take one off)</small></label>
+    <div id="species" class="chips"></div>
+
+    <label for="logNotes">Notes</label>
+    <textarea id="logNotes" rows="3" placeholder="Where they worked from, what they did"></textarea>
+    <p class="fine">Wind, temperature, pressure, sky and the freeze line are saved with the hunt automatically.</p>
+    <button type="submit" class="primary">Save hunt</button>
+  </form>
+
+  <h2>Past hunts</h2>
+  <div id="logSummary" class="fine"></div>
+  <div id="logList" class="loglist"></div>
+  <button id="copyLog" type="button" class="ghost wide">Copy log as a spreadsheet (CSV)</button>
+</section>
+
+<!-- SETUP -->
+<section id="v-setup" class="view" hidden>
+  <h1>Setup</h1>
+  <p class="lead">Tap the map to drop a blind. Drag a pin to move it. Tap a pin to edit it.</p>
+  <div class="mapwrap"><div id="setupMap" class="map tall"></div></div>
+
+  <div id="editor" class="editor" hidden>
+    <label for="bName">Blind name</label>
+    <input id="bName" type="text" maxlength="40" placeholder="North pit">
+    <label>Hunters face <small>(looking out at the decoys)</small></label>
+    <div id="faceGrid" class="compass"></div>
+    <div class="fine-adjust">
+      <button type="button" data-face="-5">−5°</button>
+      <output id="faceOut">0° N</output>
+      <button type="button" data-face="5">+5°</button>
+    </div>
+    <label class="check"><input id="bBoth" type="checkbox"> Can also be hunted facing the opposite way</label>
+    <label>Best winds for this blind <small>(optional, from Dad)</small></label>
+    <div id="bestGrid" class="chips eight"></div>
+    <label class="check"><input id="bFlight" type="checkbox"> Birds leaving the rest area fly over or near this blind</label>
+    <label for="bNotes">Notes</label>
+    <textarea id="bNotes" rows="3" placeholder="Boat lane, decoy spread, which way it floods"></textarea>
+    <div class="row">
+      <button id="bSave" type="button" class="primary">Save blind</button>
+      <button id="bDelete" type="button" class="danger">Delete</button>
+      <button id="bClose" type="button" class="ghost">Close</button>
+    </div>
+  </div>
+
+  <h2>Blinds</h2>
+  <ul id="setupList" class="blinds"></ul>
+
+  <h2>Put the blinds on Dad's phone</h2>
+  <p>Copy the setup link and text it to Dad's phone, or paste the setup code into the box below on Dad's phone. If Dad opens the app from the home screen on an iPhone, paste the code there, since home-screen apps keep their own storage.</p>
+  <div class="row">
+    <button id="copySetup" type="button" class="primary">Copy setup link</button>
+    <button id="copyCode" type="button" class="ghost">Copy setup code</button>
+  </div>
+  <label for="pasteCode">Paste a setup code</label>
+  <textarea id="pasteCode" rows="2" placeholder="Paste here"></textarea>
+  <button id="loadCode" type="button" class="ghost wide">Load blinds from code</button>
+
+  <h2>Add to the home screen</h2>
+  <p>iPhone: open this page in Safari, tap Share, then Add to Home Screen. Android: open the Chrome menu and tap Add to Home screen or Install app.</p>
+
+  <h2>Display</h2>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-theme-set="auto">Auto</button><button data-theme-set="dark">Dark</button><button data-theme-set="light">Bright sun</button>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#hunt" data-tab="hunt">Hunt</a>
+  <a href="#freeze" data-tab="freeze">Freeze line</a>
+  <a href="#log" data-tab="log">Log</a>
+  <a href="#setup" data-tab="setup">Setup</a>
+</nav>
+
+<script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
