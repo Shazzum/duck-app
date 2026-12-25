@@ -9,7 +9,24 @@ const SPECIES = ["Mallard","Gadwall","Green-winged teal","Blue-winged teal","Woo
 
 // ---------- storage ----------
 function fresh() { return { v: 1, blinds: [], restArea: { lat: C.restArea.lat, lon: C.restArea.lon }, log: [], cache: {}, when: "auto", theme: "auto", draft: null }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) {} const f = fresh(); f.blinds = JSON.parse(JSON.stringify(C.seedBlinds || [])); return f; }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return moveSeeds(Object.assign(fresh(), s)); } catch (e) {}
+  const f = fresh(); f.blinds = JSON.parse(JSON.stringify(C.seedBlinds || [])); f.seedVersion = C.seedVersion || 1; return f;
+}
+// When the starting spots in config.js are corrected, move this phone's matching blinds to them once.
+// Only positions change: names, facings, notes, best winds and the hunt log stay as they are.
+function moveSeeds(s) {
+  const want = C.seedVersion || 1;
+  if ((s.seedVersion || 1) >= want) return s;
+  (C.seedBlinds || []).forEach(seed => {
+    const b = s.blinds.find(x => x.id === seed.id) || s.blinds.find(x => x.name === seed.name);
+    if (b) { b.lat = seed.lat; b.lon = seed.lon; }
+  });
+  s.restArea = { lat: C.restArea.lat, lon: C.restArea.lon };
+  s.seedVersion = want;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  return s;
+}
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("This phone would not save. Storage may be full."); } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}

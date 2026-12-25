@@ -11,71 +11,75 @@ window.DUCK_CONFIG = {
 
   // Default spot for the Brett Morgan Halowell Reservoir Waterfowl Rest Area.
   // Drag its pin in Setup to put it exactly where it is.
-  restArea: { name: "Halowell rest area", lat: 34.3086, lon: -91.6443 },
+  restArea: { name: "Halowell rest area", lat: 34.312724, lon: -91.643612 },
 
-  // Starting blinds, placed from Sam's marked map (numbers 1 to 6). Positions are approximate:
-  // drag each pin to its exact spot in Setup. Used only on a phone that has no blinds yet.
+  // Starting blinds, placed from Sam's marked map (numbers 1 to 6) by matching it to satellite
+  // imagery of the fields just east and north of Halowell Reservoir (accurate to about 20 m).
+  // seedVersion: raise it when these spots change. A phone that already has blinds then moves
+  // its blinds with the same id (or name) to the new spots once; names, facings, notes and the
+  // hunt log are kept.
+  seedVersion: 2,
   seedBlinds: [
     {
       "id": "b1",
       "name": "Blind 1",
-      "lat": 34.312399,
-      "lon": -91.645317,
+      "lat": 34.321077,
+      "lon": -91.640738,
       "facing": 90,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Hunts east or west. Placed from Sam's marked map. Drag to the exact spot.",
+      "notes": "Hunts east or west. Placed from Sam's marked map. Drag the pin in Setup if it is off.",
       "facing2": 270
     },
     {
       "id": "b2",
       "name": "Blind 2",
-      "lat": 34.309133,
-      "lon": -91.63771,
+      "lat": 34.316571,
+      "lon": -91.630623,
       "facing": 95,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Placed from Sam's marked map. Drag to the exact spot."
+      "notes": "Placed from Sam's marked map. Drag the pin in Setup if it is off."
     },
     {
       "id": "b3",
       "name": "Blind 3",
-      "lat": 34.308311,
-      "lon": -91.639305,
+      "lat": 34.315489,
+      "lon": -91.632777,
       "facing": 90,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Placed from Sam's marked map. Drag to the exact spot."
+      "notes": "Placed from Sam's marked map. Drag the pin in Setup if it is off."
     },
     {
       "id": "b4",
       "name": "Blind 4",
-      "lat": 34.308277,
-      "lon": -91.63636,
+      "lat": 34.315399,
+      "lon": -91.628834,
       "facing": 85,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Placed from Sam's marked map. Drag to the exact spot."
+      "notes": "Placed from Sam's marked map. Drag the pin in Setup if it is off."
     },
     {
       "id": "b5",
       "name": "Blind 5",
-      "lat": 34.306824,
-      "lon": -91.638637,
+      "lat": 34.31348,
+      "lon": -91.631915,
       "facing": 150,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Placed from Sam's marked map. Drag to the exact spot."
+      "notes": "Placed from Sam's marked map. Drag the pin in Setup if it is off."
     },
     {
       "id": "b6",
       "name": "Blind 6",
-      "lat": 34.305755,
-      "lon": -91.639414,
+      "lat": 34.312052,
+      "lon": -91.632979,
       "facing": 95,
       "bestWinds": [],
       "flightPath": false,
-      "notes": "Placed from Sam's marked map. Drag to the exact spot."
+      "notes": "Placed from Sam's marked map. Drag the pin in Setup if it is off."
     }
   ],
 
